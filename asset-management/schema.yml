@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cloudinary Asset Management API
-  version: 0.7.11 # x-release-please-version
+  version: 0.7.12 # x-release-please-version
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -3939,8 +3939,8 @@ paths:
           $ref: "#/components/responses/RateLimitedResponse"
         "500":
           $ref: "#/components/responses/InternalServerErrorResponse"
-        "502":
-          $ref: "#/components/responses/ModelUnavailableResponse"
+        "504":
+          $ref: "#/components/responses/ProviderUnavailableResponse"
   /v2/generate/{cloud_name}/image_to_image:
     summary: Image to image
     description: Edit, restyle or combine images guided by a text prompt.
@@ -4016,8 +4016,8 @@ paths:
           $ref: "#/components/responses/RateLimitedResponse"
         "500":
           $ref: "#/components/responses/InternalServerErrorResponse"
-        "502":
-          $ref: "#/components/responses/ModelUnavailableResponse"
+        "504":
+          $ref: "#/components/responses/ProviderUnavailableResponse"
   /v2/generate/{cloud_name}/tasks/{task_id}:
     summary: Generation tasks
     description: Background generation tasks and their results.
@@ -9703,16 +9703,19 @@ components:
             - gpt-image
             - nano-banana
             - ideogram
+            - mai-image
           description: |
             Model family:
             * `flux`: Photorealistic images (FLUX.2 Klein 9B / FLUX.2 Pro).
             * `recraft`: Vector and illustration (Recraft V3 / Recraft V4).
-            * `gpt-image`: Campaign and marketing images (GPT Image 1 Mini / GPT
-              Image 2).
+            * `gpt-image`: Campaign and marketing images (GPT Image 2.6 Flare /
+              GPT Image 2.6 Sunburst).
             * `nano-banana`: General purpose generation (Nano Banana 1 / Nano
               Banana 2).
             * `ideogram`: Realism, text rendering, and artistic generation
               (Ideogram V4).
+            * `mai-image`: Microsoft's image model (MAI Image 2.7 Flash / MAI
+              Image 2.7).
           examples:
             - flux
         tier:
@@ -9740,6 +9743,7 @@ components:
             - nano-banana-1
             - nano-banana-2
             - nano-banana-2-lite
+            - nano-banana-2.1
             - flux-2-klein-9b
             - flux-2-pro
             - flux-2-flash
@@ -9750,6 +9754,8 @@ components:
             - gpt-image-2
             - gpt-image-2.5-flare
             - gpt-image-2.5-sunburst
+            - gpt-image-2.6-flare
+            - gpt-image-2.6-sunburst
             - muse-image
             - mai-image-2.5
             - mai-image-2.5-pro
@@ -9762,9 +9768,12 @@ components:
             - qwen-image-3
             - ideogram-v4-base
             - ideogram-v4-turbo
+            - mai-image-2.7
+            - mai-image-2.7-flash
             - nano-banana-1-edit
             - nano-banana-2-edit
             - nano-banana-2-lite-edit
+            - nano-banana-2.1-edit
             - flux-2-klein-9b-edit
             - flux-2-pro-edit
             - flux-2-flash-edit
@@ -9774,6 +9783,8 @@ components:
             - gpt-image-2-edit
             - gpt-image-2.5-flare-edit
             - gpt-image-2.5-sunburst-edit
+            - gpt-image-2.6-flare-edit
+            - gpt-image-2.6-sunburst-edit
             - muse-image-edit
             - mai-image-2.5-edit
             - mai-image-2.5-pro-edit
@@ -9782,6 +9793,8 @@ components:
             - seedream-5-lite-edit
             - grok-imagine-image-2.0-low-edit
             - qwen-image-3-edit
+            - mai-image-2.7-edit
+            - mai-image-2.7-flash-edit
           description: |
             Exact model identifier; overrides family/tier when provided. The
             `-edit` models accept reference images and are selectable only on
@@ -12165,12 +12178,22 @@ components:
                   code: MG_00500
                   message: internal error
                 request_id: 17c3b70c5096df0e77e838323abb7029
-    ModelUnavailableResponse:
-      description: Model unavailable.
+    ProviderUnavailableResponse:
+      description: The model provider failed or timed out.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            ProviderUnavailable:
+              summary: Model provider unavailable
+              description: The model provider failed or did not answer in time; retrying later may succeed.
+              value:
+                error:
+                  category: server_error
+                  code: MG_00504
+                  message: The model provider is unavailable or did not respond in time. Try again later.
+                request_id: 17c3b70c5096df0e77e838323abb7029
     ForbiddenResponse:
       description: Forbidden.
       content:
