@@ -41,24 +41,24 @@ Schemas that declare a `{region}` server also accept the regional hosts `api-eu.
 
 | Directory | API | Use it for | Endpoints |
 |---|---|---|---|
-| `api` | Cloudinary API v1.1 | Core Cloudinary functionality in one schema: uploads, asset management, metadata, transformations, streaming profiles, search. | `api.cloudinary.com/v1_1/{cloud_name}/...`, plus `/v2` areas |
-| `asset-management` | Asset Management API | Uploading, retrieving, and managing images, videos, and raw files. | `api.cloudinary.com/v1_1/{cloud_name}/...` |
-| `environment-config` | Environment Config API | Product environment configuration: upload presets, streaming profiles, and other settings. | `api.cloudinary.com/v1_1/{cloud_name}/...` |
-| `structured-metadata` | Structured Metadata API | Structured metadata fields and rules. | `api.cloudinary.com/v1_1/{cloud_name}/metadata_fields`, `.../metadata_rules` |
-| `analysis` | Analyze API _(Beta)_ | Running and retrieving content analysis, including AI-powered analysis. | `api.cloudinary.com/v2/analysis/{cloud_name}/analyze/...` |
-| `permissions` | Account Permissions API | User permissions, roles, and access controls. | `api.cloudinary.com/v2/accounts/{account_id}/permissions/...` |
-| `provisioning` | Account Provisioning API | Provisioning and managing account resources. | `api.cloudinary.com/v1_1/provisioning/accounts/{account_id}/...` |
-| `video` | Video API | Video Live Streaming, Image to Video, AI Video Analysis, and Video Canvas combined in one schema. | `api.cloudinary.com/v2/video/{cloud_name}/...` |
-| `video-live-streaming` | Video Live Streaming | Live broadcasts and stream management. | `api.cloudinary.com/v2/video/{cloud_name}/live_streams` |
-| `image-to-video` | Image to Video API _(Beta)_ | Generating a video from a source image and a text prompt; managing reusable prompts. | `api.cloudinary.com/v2/video/{cloud_name}/image_to_video/...` |
-| `ai-video-analysis` | AI Video Analysis API _(Beta)_ | Timestamped, natural-language transcriptions of what is on screen in a stored video, produced by asynchronous jobs. | `api.cloudinary.com/v2/video/{cloud_name}/ai_video_analysis` |
-| `video-canvas` | Video Canvas API | Applets: node-based video transformation pipelines that compile into named transformations. | `api.cloudinary.com/v2/video/{cloud_name}/video_canvas/applets` |
-| `video-elements` | Video Elements API | The elements attached to a video: poster, transcripts and their translations, visual transcript, chapters. | `api.cloudinary.com/v2/video/{cloud_name}/elements/...` |
-| `media-generation` | Image Generation API | Generating images from text prompts across several AI model families. | `api.cloudinary.com/v2/generate/{cloud_name}/...` |
-| `collections` | Collections API | Manual and dynamic collections of assets, and sharing them through public pages. | `api.cloudinary.com/v2/asset_management/{cloud_name}/collections` |
-| `notifications` | Notifications API | Retrieving buffered notifications for a product environment over long-poll or WebSocket, and acknowledging them. | `api.cloudinary.com/v2/notifications/{cloud_name}/messages` |
+| `api` | Cloudinary API v1.1 | Core Cloudinary functionality in one schema: uploads, asset management, metadata, transformations, streaming profiles, search. | `/v1_1/{cloud_name}/...`, plus `/v2` areas |
+| `asset-management` | Asset Management API | Uploading, retrieving, and managing images, videos, and raw files. | `/v1_1/{cloud_name}/...` |
+| `environment-config` | Environment Config API | Product environment configuration: upload presets, streaming profiles, and other settings. | `/v1_1/{cloud_name}/...` |
+| `structured-metadata` | Structured Metadata API | Structured metadata fields and rules. | `/v1_1/{cloud_name}/metadata_*` |
+| `analysis` | Analyze API _(Beta)_ | Running and retrieving content analysis, including AI-powered analysis. | `/v2/analysis/{cloud_name}/...` |
+| `permissions` | Account Permissions API | User permissions, roles, and access controls. | `/v2/accounts/{account_id}/permissions/...` |
+| `provisioning` | Account Provisioning API | Provisioning and managing account resources. | `/v1_1/provisioning/accounts/{account_id}/...` |
+| `video` | Video API | Video Live Streaming, Image to Video, AI Video Analysis, and Video Canvas combined in one schema. | `/v2/video/{cloud_name}/...` |
+| `video-live-streaming` | Video Live Streaming | Live broadcasts and stream management. | `/v2/video/{cloud_name}/live_streams` |
+| `image-to-video` | Image to Video API _(Beta)_ | Generating a video from a source image and a text prompt; managing reusable prompts. | `/v2/video/{cloud_name}/image_to_video/...` |
+| `ai-video-analysis` | AI Video Analysis API _(Beta)_ | Timestamped, natural-language transcriptions of what is on screen in a stored video, produced by asynchronous jobs. | `/v2/video/{cloud_name}/ai_video_analysis` |
+| `video-canvas` | Video Canvas API | Applets: node-based video transformation pipelines that compile into named transformations. | `/v2/video/{cloud_name}/video_canvas` |
+| `video-elements` | Video Elements API | The elements attached to a video: poster, transcripts and their translations, visual transcript, chapters. | `/v2/video/{cloud_name}/elements/...` |
+| `media-generation` | Image Generation API | Generating images from text prompts across several AI model families. | `/v2/generate/{cloud_name}/...` |
+| `collections` | Collections API | Manual and dynamic collections of assets, and sharing them through public pages. | `/v2/asset_management/{cloud_name}/collections` |
+| `notifications` | Notifications API | Retrieving buffered notifications for a product environment over long-poll or WebSocket, and acknowledging them. | `/v2/notifications/{cloud_name}/messages` |
 
-The Endpoints column shows where most of each API's operations sit, not every path. Exact paths, servers, and authentication are defined in each schema.
+The Endpoints column is the path under `api.cloudinary.com` where most of each API's operations sit, not every path. Exact paths, servers, and authentication are defined in each schema.
 
 ## Browsing
 
