@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.12 (2026-12-03)
+
+
+### Features
+
+* **api:** Add support for the Video and Analyze APIs
+* **media-generation:** Add the gpt-image-2.6-flare and gpt-image-2.6-sunburst models
+* **media-generation:** Add the mai-image family with the mai-image-2.7 and mai-image-2.7-flash models
+* **media-generation:** Add the nano-banana-2.1 and nano-banana-2.1-edit models
+* **media-generation:** Move the gpt-image family onto GPT Image 2.6
+
+
+### Bug Fixes
+
+* **analysis:** Exclude the notification callback from generated clients
+* **media-generation:** Document provider failures as 504 and drop the unused 502
+
 ## 0.7.11 (2026-11-23)
 
 
