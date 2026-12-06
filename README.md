@@ -1,98 +1,76 @@
-# API Schemas
+# Cloudinary API Schemas
 
-This repository contains publicly accessible OpenAPI schemas for various APIs, each describing endpoints, request/response structures, and relevant documentation.
+Public OpenAPI schemas for Cloudinary's APIs. One directory per API, one `schema.yml` per directory.
 
-## Available Schemas
+## Fetching a schema
 
-- **Cloudinary API v1.1**: Comprehensive API covering uploads, asset management, metadata, transformations, streaming profiles, search capabilities, and more. This is the main API schema that encompasses core Cloudinary functionality.
-- **Asset Management API**: Manages Cloudinary assets including images, videos, and raw files with comprehensive upload, retrieval, and management capabilities.
-- **Environment Config API**: Handles configuration management including upload presets, metadata fields, streaming profiles, and various settings.
-- **Structured Metadata API**: Manages structured metadata fields, rules, and associated data for enhanced asset organization and searchability.
-- **Analysis API**: Provides endpoints for performing and retrieving various analytical operations including AI-powered content analysis.
-- **Permissions API**: Manages user permissions, roles, and related access controls.
-- **Provisioning API**: Handles resource provisioning, management, and related tasks.
-- **Video Live Streaming API**: Enables streaming functionalities including live broadcasts and stream management.
-- **Image to Video API**: Generates videos from images using AI based on a source image and a text prompt, and manages reusable prompts. _(Beta)_
-- **Image Generation API**: Generates images from text prompts across multiple AI model families (FLUX, Recraft, GPT Image, Nano Banana, Ideogram), with generated assets available through Cloudinary for delivery and transformation.
-- **AI Video Analysis API**: Generates visual transcriptions of stored videos (timestamped, natural-language descriptions of on-screen content) via asynchronous jobs, optionally guided by a prompt. _(Beta)_
-- **Video Canvas API**: Creates and manages applets: node-based video transformation pipelines that compile into named transformations for delivery.
-- **Collections API**: Organizes assets into manual or dynamic collections and shares them through public pages, optionally restricted to allowed emails or domains.
-- **Video API**: Combines the Video Live Streaming, Image to Video, AI Video Analysis, and Video Canvas APIs into a single schema. _(Image to Video and AI Video Analysis are Beta)_
-- **Notifications API**: Retrieves the notifications Cloudinary buffered for a product environment, over long-poll or WebSocket, and acknowledges them.
-- **Video Elements API**: Use the Video Elements API to manage the elements attached to a video: its poster, transcripts and their translations, visual transcript, and chapters.
+| What | URL |
+|---|---|
+| Index of all schema directories | `https://cloudinary.github.io/api-schemas/schemas.yml` |
+| A schema | `https://cloudinary.github.io/api-schemas/<directory>/schema.yml` |
+| Its version history, where present | `https://cloudinary.github.io/api-schemas/<directory>/CHANGELOG.md` |
 
-## Tools
+Example:
 
-### 🔍 MCP Operations Viewer
+```sh
+curl https://cloudinary.github.io/api-schemas/asset-management/schema.yml
+```
 
-An advanced web-based tool for analyzing and visualizing MCP (Model Context Protocol) operations from OpenAPI schemas.
+`schemas.yml` is the source of truth for which schemas exist. Read it rather than hard-coding the list below.
 
-**👉 [Launch MCP Operations Viewer](https://cloudinary.github.io/api-schemas/mcp-operations-viewer.html)**
+## Where endpoints live
 
-#### Features
+Everything is served from `api.cloudinary.com`. The first path segment is the API version, the next ones select the product area and the product environment (`{cloud_name}`) or account (`{account_id}`).
 
-- **Schema Selection**: Choose from predefined Cloudinary API schemas or upload your own OpenAPI YAML files
-- **Comprehensive Analysis**: View detailed information about each API operation including:
-  - Operation ID and HTTP method
-  - MCP tool names and scopes
-  - API summaries and descriptions
-  - MCP-specific descriptions
-  - Missing MCP configuration detection
-- **Advanced Filtering**: Filter operations by category, tool name, scopes, HTTP method, or MCP status
-- **Data Export**: Export analysis results to CSV format
-- **Interactive Table**: Sortable, searchable DataTable with hover tooltips for long content
-- **Real-time Statistics**: Summary cards showing total operations, MCP coverage, and category counts
-- **Responsive Design**: Works on desktop and mobile devices
+```
+api.cloudinary.com
+├── /v1_1/{cloud_name}/...                          assets, upload, folders, metadata, environment settings
+├── /v1_1/provisioning/accounts/{account_id}/...    sub-accounts, users, user groups
+└── /v2
+    ├── /accounts/{account_id}/permissions/...      roles, policies
+    ├── /asset_management/{cloud_name}/...          collections
+    ├── /analysis/{cloud_name}/...                  content analysis
+    ├── /generate/{cloud_name}/...                  image generation
+    ├── /notifications/{cloud_name}/...             notifications
+    └── /video/{cloud_name}/...                     live streams, image to video, video analysis, canvas, elements
+```
 
-#### Usage
+Schemas that declare a `{region}` server also accept the regional hosts `api-eu.cloudinary.com` and `api-ap.cloudinary.com`.
 
-1. **Select a Schema**: Click on one of the predefined schema tabs (API, Assets, Config, Analysis, etc.) or upload your own YAML file
-2. **Analyze Operations**: The table will populate with all API operations and their MCP configurations
-3. **Filter Results**: Use the filter dropdowns to narrow down operations by specific criteria
-4. **Export Data**: Click the "Export Data" button to download results as CSV
-5. **Examine Details**: Hover over cells to see full content for truncated text
+## Schemas
 
-#### Technical Details
+| Directory | API | Use it for | Endpoints |
+|---|---|---|---|
+| `api` | Cloudinary API v1.1 | Core Cloudinary functionality in one schema: uploads, asset management, metadata, transformations, streaming profiles, search. | `api.cloudinary.com/v1_1/{cloud_name}/...`, plus `/v2` areas |
+| `asset-management` | Asset Management API | Uploading, retrieving, and managing images, videos, and raw files. | `api.cloudinary.com/v1_1/{cloud_name}/...` |
+| `environment-config` | Environment Config API | Product environment configuration: upload presets, streaming profiles, and other settings. | `api.cloudinary.com/v1_1/{cloud_name}/...` |
+| `structured-metadata` | Structured Metadata API | Structured metadata fields and rules. | `api.cloudinary.com/v1_1/{cloud_name}/metadata_fields`, `.../metadata_rules` |
+| `analysis` | Analyze API _(Beta)_ | Running and retrieving content analysis, including AI-powered analysis. | `api.cloudinary.com/v2/analysis/{cloud_name}/analyze/...` |
+| `permissions` | Account Permissions API | User permissions, roles, and access controls. | `api.cloudinary.com/v2/accounts/{account_id}/permissions/...` |
+| `provisioning` | Account Provisioning API | Provisioning and managing account resources. | `api.cloudinary.com/v1_1/provisioning/accounts/{account_id}/...` |
+| `video` | Video API | Video Live Streaming, Image to Video, AI Video Analysis, and Video Canvas combined in one schema. | `api.cloudinary.com/v2/video/{cloud_name}/...` |
+| `video-live-streaming` | Video Live Streaming | Live broadcasts and stream management. | `api.cloudinary.com/v2/video/{cloud_name}/live_streams` |
+| `image-to-video` | Image to Video API _(Beta)_ | Generating a video from a source image and a text prompt; managing reusable prompts. | `api.cloudinary.com/v2/video/{cloud_name}/image_to_video/...` |
+| `ai-video-analysis` | AI Video Analysis API _(Beta)_ | Timestamped, natural-language transcriptions of what is on screen in a stored video, produced by asynchronous jobs. | `api.cloudinary.com/v2/video/{cloud_name}/ai_video_analysis` |
+| `video-canvas` | Video Canvas API | Applets: node-based video transformation pipelines that compile into named transformations. | `api.cloudinary.com/v2/video/{cloud_name}/video_canvas/applets` |
+| `video-elements` | Video Elements API | The elements attached to a video: poster, transcripts and their translations, visual transcript, chapters. | `api.cloudinary.com/v2/video/{cloud_name}/elements/...` |
+| `media-generation` | Image Generation API | Generating images from text prompts across several AI model families. | `api.cloudinary.com/v2/generate/{cloud_name}/...` |
+| `collections` | Collections API | Manual and dynamic collections of assets, and sharing them through public pages. | `api.cloudinary.com/v2/asset_management/{cloud_name}/collections` |
+| `notifications` | Notifications API | Retrieving buffered notifications for a product environment over long-poll or WebSocket, and acknowledging them. | `api.cloudinary.com/v2/notifications/{cloud_name}/messages` |
 
-- **Framework**: Pure HTML/CSS/JavaScript with Bootstrap 5 for styling
-- **Data Processing**: Uses js-yaml library for YAML parsing
-- **Table Management**: DataTables library for advanced table functionality
-- **File Support**: Accepts `.yml` and `.yaml` files
-- **Browser Compatibility**: Modern browsers with ES6+ support
+The Endpoints column shows where most of each API's operations sit, not every path. Exact paths, servers, and authentication are defined in each schema.
 
-#### Configuration
+## Browsing
 
-The tool automatically loads schemas listed in `schemas.yml`. To add new schemas:
-
-1. Create a new directory with your schema name
-2. Add a `schema.yml` file containing your OpenAPI specification
-3. Update `schemas.yml` to include your new schema directory
-4. The tool will automatically discover and display your schema
-
-## Interactive Documentation
-
-An interactive documentation viewer is also available:
-
-👉 **[View Interactive Documentation](https://cloudinary.github.io/api-schemas/index.html)**
-
-## How to Use Schemas
-
-Each API schema is provided in YAML format (`schema.yml`) and can be consumed using common OpenAPI viewers:
-
-- [Redocly](https://redocly.com/redoc/)
-- [Swagger UI](https://swagger.io/tools/swagger-ui/)
-- [Stoplight Elements](https://stoplight.io/open-source/elements)
+- [Interactive documentation](https://cloudinary.github.io/api-schemas/index.html): read any schema in the browser.
+- [MCP Operations Viewer](https://cloudinary.github.io/api-schemas/mcp-operations-viewer.html): list each operation's MCP tool name, scopes, and description, with filtering and CSV export.
 
 ## Contributing
 
-To add or modify API schemas:
-
-1. Fork this repository
-2. Create or update the schema YAML file (`schema.yml`) within the appropriate directory
-3. Update the `schemas.yml` configuration file if adding a new schema
-4. Test your changes using the MCP Operations Viewer tool
-5. Submit a pull request
+1. Create or update `<directory>/schema.yml`.
+2. For a new schema, add the directory to `schemas.yml` and a row to the table above.
+3. Open a pull request.
 
 ## License
 
-This repository and its schemas are open-sourced under the [MIT License](LICENSE).
+[MIT](LICENSE)
