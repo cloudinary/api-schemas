@@ -42,7 +42,7 @@ actions:
       - There is no "has any value" / presence probe. `folder:*`, `metadata.alt:*`, `context.key:*`, `tags:*`, and `-tags:*` are all parse errors. See *"Which assets have any value for `metadata.<id>`?"* under **Common tasks** for workarounds.
       - `AND` directly after a negated clause is a parse error: `a AND NOT b AND NOT c`, `a AND -b AND -c`, `-foo AND bar`, and `NOT foo AND bar` all fail. Wrap each negated clause in parentheses instead — `a AND (-b) AND (-c)`, `(-foo) AND bar` — or negate a group: `a AND NOT (b OR c)`. A single trailing negation (`a AND -b`, `a AND NOT b`) is fine.
       - Do not separate clauses with a space only. `a -b -c` and `a NOT b NOT c` parse, but a space means OR, so they return far more than intended. `-(b OR c)` also parses but does not exclude `b` and `c`; use `NOT (b OR c)`.
-      - `!` is not a negation operator, and a negated value group (`-tags:(b OR c)`, `-tags=(b OR c)`) is a parse error.
+      - A negated value group (`-tags:(b OR c)`, `-tags=(b OR c)`) is a parse error; negate whole clauses instead: `NOT (tags:b OR tags:c)`.
       - `public_id:dog` will not match `dog_pldcwy`. Use `public_id="dog_pldcwy"` (exact) or `public_id:dog*` (prefix).
       - `tags=service:mantels` fails because the unquoted colon is parsed as a field separator. Use `tags="service:mantels"` or `tags=service\:mantels`.
       - Do not HTML-escape operators. Send `uploaded_at<1h`, not `uploaded_at&lt;1h`.
