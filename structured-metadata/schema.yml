@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cloudinary Structured Metadata API
-  version: 0.5.5
+  version: 0.7.4 # x-release-please-version
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -452,7 +452,11 @@ paths:
         idempotentHint: true
       operationId: deleteMetadataFieldDatasource
       summary: Removes one or more allowed values from a metadata field's datasource
-      description: Removes specific values from a metadata field's datasource by their external IDs.
+      description: |
+        Removes specific values from a metadata field's datasource by their external IDs.
+        By default the values are only marked inactive: they stop being offered, keep counting toward the datasource value limit, and can be restored.
+        With `permanent` set to true the values are deleted for good: they are also removed from the assets that hold them, no longer count toward the limit, cannot be restored, and their external IDs can be used again. Assets themselves are never deleted. The reply then holds only the deleted values, `partial` set to true and the active `count`; an external ID that is already gone is skipped, so a repeated call succeeds.
+        A permanent delete is refused, and nothing changes, when one of the values is assigned to more than the allowed number of assets (1000 by default), or when the field is mandatory and removing the values would leave an asset without a value in the field.
       tags:
         - metadata_fields
       requestBody:
@@ -483,6 +487,12 @@ paths:
                 $ref: '#/components/schemas/api_error'
         '404':
           description: metadata field not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api_error'
+        '420':
+          description: another permanent delete is already running on this cloud; send the request again
           content:
             application/json:
               schema:
@@ -537,6 +547,105 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/metadata_field_datasource_values_array'
+        '401':
+          description: authentication error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api_error'
+        '404':
+          description: metadata field not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api_error'
+  /v1_1/{cloud_name}/metadata_fields/{external_id}/datasource/order:
+    parameters:
+      - $ref: '#/components/parameters/cloud_name'
+      - name: external_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: The external ID of the metadata field whose datasource is reordered.
+    post:
+      x-speakeasy-mcp:
+        name: order-metadata-datasource-post
+        scopes:
+          - builder
+        title: Order Metadata Datasource
+        idempotentHint: true
+        disabled: true
+      operationId: orderMetadataFieldDatasourcePost
+      summary: Order the datasource values of a metadata field
+      description: Reorders the allowed values (the datasource) of a metadata field according to the given field and direction. This is the backward-compatible variant of the order endpoint.
+      tags:
+        - metadata_fields
+      requestBody:
+        description: The ordering criteria for the datasource values.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/datasource_order_request'
+      responses:
+        '200':
+          description: datasource reordered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/metadata_field_datasource_values_array'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api_error'
+        '401':
+          description: authentication error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api_error'
+        '404':
+          description: metadata field not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api_error'
+    put:
+      x-speakeasy-mcp:
+        name: order-metadata-datasource
+        scopes:
+          - builder
+        title: Order Metadata Datasource
+        idempotentHint: true
+        disabled: true
+      operationId: orderMetadataFieldDatasource
+      summary: Order the datasource values of a metadata field
+      description: Reorders the allowed values (the datasource) of a metadata field according to the given field and direction.
+      tags:
+        - metadata_fields
+      requestBody:
+        description: The ordering criteria for the datasource values.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/datasource_order_request'
+      responses:
+        '200':
+          description: datasource reordered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/metadata_field_datasource_values_array'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api_error'
         '401':
           description: authentication error
           content:
@@ -871,6 +980,13 @@ components:
             excluded_from_search:
               type: boolean
               description: Whether the field is excluded from UI search by default.
+        group:
+          type:
+            - string
+            - 'null'
+          description: |
+            The group used to organize this metadata field into a collapsible section in the UI. Defaults to "default". Purely presentational — it does not affect rules, search, or value validation.
+          example: address
         datasource:
           type:
             - object
@@ -1013,13 +1129,23 @@ components:
         value:
           type: string
           description: The value of the option.
+        state:
+          $ref: '#/components/schemas/state_enum'
+          description: The state of the value. Returned only in the partial reply of a datasource write on a cloud that turned on short replies; a permanently deleted value has no state.
     metadata_field_datasource_values_array:
       type: object
       properties:
         values:
           type: array
+          description: The datasource values. After any datasource write on a cloud that turned on short replies (sorting and reordering included), and after a permanent delete on any cloud, only the values the request touched are returned and `partial` is true. A write that only sorts or reorders touches no values, so `values` is then empty.
           items:
             $ref: '#/components/schemas/metadata_field_datasource_value'
+        count:
+          type: integer
+          description: The number of active values in the datasource. Returned only when `partial` is true.
+        partial:
+          type: boolean
+          description: Whether `values` holds only the values the request touched instead of the whole datasource. Returned only when true.
     datasource_external_ids_request:
       type: object
       properties:
@@ -1027,7 +1153,11 @@ components:
           type: array
           items:
             type: string
-          description: The external IDs of the datasource values.
+          description: The external IDs of the datasource values. At most 20 when deleting with `permanent` set to true.
+        permanent:
+          type: boolean
+          default: false
+          description: Applies only when deleting datasource values; it is ignored when restoring them. Whether to delete the values for good instead of marking them inactive. A permanently deleted value is removed from the assets that hold it, no longer counts toward the datasource value limit, cannot be restored, and its external ID can be used again. A value referenced by a metadata rule or by the field's default value, or assigned to more than the allowed number of assets (1000 by default), cannot be deleted permanently. On a mandatory field, a value cannot be deleted permanently when that would leave an asset without a value in the field.
       required:
         - external_ids
     datasource_search_in_field_request:
@@ -1036,6 +1166,21 @@ components:
         payload:
           type: object
           description: Metadata payload for rule-based inference.
+    datasource_order_request:
+      type: object
+      description: The ordering criteria for a metadata field's datasource values.
+      properties:
+        order_by:
+          type: string
+          description: The datasource value attribute to sort by (for example, "value" or "external_id").
+          example: value
+        direction:
+          allOf:
+            - $ref: '#/components/schemas/direction_enum'
+          description: The sort direction for the datasource values. Default is "asc".
+          example: asc
+      required:
+        - order_by
     metadata_rule_apply_value:
       type: object
       description: Applies a specific value to the metadata field when the rule condition is met.
