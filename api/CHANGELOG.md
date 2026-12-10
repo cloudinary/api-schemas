@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.14 (2026-12-10)
+
+
+### Features
+
+* **metadata-fields:** Add support for permanent delete and short replies in datasource writes
+* **triggers:** Add support for the collection_assets_changed and collection_status_changed events
+
 ## 0.7.13 (2026-12-10)
 
 
