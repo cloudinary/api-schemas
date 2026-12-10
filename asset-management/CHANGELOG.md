@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.13 (2026-12-10)
+
+
+### Features
+
+* **media-generation:** Add the model.options.background option for transparent output
+* **media-generation:** Make nano-banana-2.1 the default and the nano-banana premium model
+
+
+### Bug Fixes
+
+* **media-generation:** List reference image caps per model id
+* **media-generation:** Mark gpt-image-1-mini deprecated, served by gpt-image-2.6-flare
+* **media-generation:** Return 402 with quota_error when credits run out
+
 ## 0.7.12 (2026-12-03)
 
 

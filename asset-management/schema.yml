@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cloudinary Asset Management API
-  version: 0.7.12 # x-release-please-version
+  version: 0.7.13 # x-release-please-version
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -3933,10 +3933,10 @@ paths:
           $ref: "#/components/responses/BadRequestResponse"
         "401":
           $ref: "#/components/responses/UnauthorizedResponse"
+        "402":
+          $ref: "#/components/responses/PaymentRequiredResponse"
         "422":
           $ref: "#/components/responses/UnprocessableEntityResponse"
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
         "500":
           $ref: "#/components/responses/InternalServerErrorResponse"
         "504":
@@ -4006,14 +4006,14 @@ paths:
           $ref: "#/components/responses/BadRequestResponse"
         "401":
           $ref: "#/components/responses/UnauthorizedResponse"
+        "402":
+          $ref: "#/components/responses/PaymentRequiredResponse"
         "403":
           $ref: "#/components/responses/ForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "422":
           $ref: "#/components/responses/UnprocessableEntityResponse"
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
         "500":
           $ref: "#/components/responses/InternalServerErrorResponse"
         "504":
@@ -4068,8 +4068,6 @@ paths:
           $ref: "#/components/responses/UnauthorizedResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
         "500":
           $ref: "#/components/responses/InternalServerErrorResponse"
   /v2/video/{cloud_name}/image_to_video/generate:
@@ -9572,10 +9570,12 @@ components:
             Reference images that steer the generation, in order (1-indexed; the
             prompt may address them positionally as `[1]`, `[2]`, …). Each entry
             is either a managed asset (by `asset_id`) or an external `url`. The
-            platform accepts up to 4; a specific model may accept fewer — the
-            `recraft-v3-edit` and `mai-image` edit models accept 1, and the
-            `grok-imagine` and `qwen-image` edit models accept 3. Exceeding the
-            selected model's capacity returns 400.
+            platform accepts up to 4; a specific model may accept fewer:
+            `recraft-v3-edit`, `mai-image-2.5-edit`, and
+            `mai-image-2.5-pro-edit` accept 1, and `grok-imagine-image-edit`,
+            `grok-imagine-image-2.0-low-edit`, and `qwen-image-3-edit` accept 3.
+            All other edit models accept up to 4. Exceeding the selected
+            model's capacity returns 400.
           items:
             $ref: "#/components/schemas/ReferenceImage"
           examples:
@@ -9672,7 +9672,7 @@ components:
     ModelSelection:
       description: |
         Selects the model, in one of three mutually exclusive forms (omit to use
-        the default: `nano-banana-2`, or `nano-banana-2-edit` for
+        the default: `nano-banana-2.1`, or `nano-banana-2.1-edit` for
         image-to-image):
           * `ModelByFamily`: `family` (+ optional `tier`); the stable-over-time
             selector.
@@ -9711,7 +9711,7 @@ components:
             * `gpt-image`: Campaign and marketing images (GPT Image 2.6 Flare /
               GPT Image 2.6 Sunburst).
             * `nano-banana`: General purpose generation (Nano Banana 1 / Nano
-              Banana 2).
+              Banana 2.1).
             * `ideogram`: Realism, text rendering, and artistic generation
               (Ideogram V4).
             * `mai-image`: Microsoft's image model (MAI Image 2.7 Flash / MAI
@@ -9726,6 +9726,8 @@ components:
           description: Quality tier within the family. Defaults to `standard` when omitted.
           examples:
             - premium
+        options:
+          $ref: "#/components/schemas/ModelOptions"
       examples:
         - family: flux
           tier: premium
@@ -9799,10 +9801,43 @@ components:
             Exact model identifier; overrides family/tier when provided. The
             `-edit` models accept reference images and are selectable only on
             `image_to_image`; the others only on `text_to_image`.
+
+            Deprecated since 2026-12-01: `gpt-image-1-mini` and
+            `gpt-image-1-mini-edit`. A request naming one is served by
+            `gpt-image-2.6-flare` or `gpt-image-2.6-flare-edit`, and the
+            response carries a `warning` notice.
           examples:
             - flux-2-pro
+        options:
+          $ref: "#/components/schemas/ModelOptions"
       examples:
         - id: flux-2-pro
+    ModelOptions:
+      type: object
+      description: |
+        Options that change what the selected model produces. A model acts
+        only on the options it supports and ignores the others.
+      properties:
+        background:
+          type: string
+          enum:
+            - transparent
+          description: |
+            `transparent` asks for a real alpha channel instead of a painted
+            background. Supported by `gpt-image-2.5-flare`,
+            `gpt-image-2.5-sunburst`, `gpt-image-2.6-flare`,
+            `gpt-image-2.6-sunburst`, `mai-image-2.7` and `mai-image-2.7-flash`
+            (and their `-edit` models), and by `recraft-v3`, `recraft-v4`,
+            `recraft-v4.1-utility` and `recraft-v4.1-utility-pro`. Other models
+            deliver an opaque image.
+            * A `jpeg` request is delivered as `png`, whichever model serves
+              it, with a `warning` notice, because JPEG has no alpha channel.
+            * When the service chooses the model (`model.mode: auto`), it
+              picks one of the models above.
+          examples:
+            - transparent
+      examples:
+        - background: transparent
     ModelAuto:
       type: object
       title: ModelAuto
@@ -9841,6 +9876,8 @@ components:
               typically takes longer than 30 seconds.
           examples:
             - quality
+        options:
+          $ref: "#/components/schemas/ModelOptions"
       examples:
         - mode: auto
           preference: quality
@@ -10406,14 +10443,42 @@ components:
         * `user_error`: the request was invalid; do not retry without changes.
         * `auth_error`: authentication or authorization failed.
         * `server_error`: an unexpected server-side error; retrying may succeed.
-        * `rate_limit_error`: quota or rate limit exceeded; retry later.
+        * `rate_limit_error`: too many requests in a short time; slow down
+          and retry after a short pause.
+        * `quota_error`: the account's credits are used up; payment is
+          required to continue. Do not retry until credits are added or the
+          quota renews.
       enum:
         - user_error
         - auth_error
         - server_error
         - rate_limit_error
+        - quota_error
       examples:
         - user_error
+    QuotaExceededErrorResponse:
+      type: object
+      description: |
+        Error returned with 402 when the account is out of Image Generation
+        credits (`MG_00602`, category `quota_error`), with the current quota.
+        Do not retry: the response changes only once credits are added or
+        the quota renews. `error.message` and the `blocking` notice link the
+        plans page.
+      required:
+        - error
+        - request_id
+      properties:
+        error:
+          $ref: "#/components/schemas/Error"
+        limits:
+          $ref: "#/components/schemas/Limits"
+        notices:
+          $ref: "#/components/schemas/Notices"
+        request_id:
+          type: string
+          description: Unique identifier for this request, for correlation and support.
+          examples:
+            - 17c3b70c5096df0e77e838323abb7029
     Notices:
       type: array
       x-experimental: true
@@ -10457,7 +10522,7 @@ components:
           text: "You've used 25 of your 50 Image Generation credits. No action needed. If this run will keep generating, tell the user their balance is half spent and show them: https://console.cloudinary.com/app/image/generation/plans"
     Limits:
       type: object
-      description: Rate limit information for the account's add-on quotas.
+      description: Credit usage for the account's add-on quotas.
       properties:
         addons_quota:
           type: array
@@ -11892,7 +11957,7 @@ components:
       summary: Edit model by family and tier
       description: |
         Select the edit model by family (+ optional tier); the family resolves
-        to that family's edit model, here `nano-banana-2-edit`.
+        to that family's edit model, here `nano-banana-2.1-edit`.
       value:
         prompt: Restyle [1] as a watercolor painting, keep the composition
         reference_images:
@@ -12018,7 +12083,7 @@ components:
               model:
                 family: nano-banana
                 tier: premium
-                id: nano-banana-2-edit
+                id: nano-banana-2.1-edit
               seed: 42
               created_at: 2026-04-21T14:30:00Z
         limits:
@@ -12052,12 +12117,12 @@ components:
                 seed: 42
                 created_at: 2026-04-21T14:30:00Z
         request_id: 17c3b70c5096df0e77e838323abb7029
-    RateLimitedExample:
-      summary: 429 out of credits
+    PaymentRequiredExample:
+      summary: 402 out of credits
       description: Returned when the account's Image Generation credits are used up.
       value:
         error:
-          category: rate_limit_error
+          category: quota_error
           code: MG_00602
           message: Generation limit exceeded. Upgrade your plan at https://console.cloudinary.com/app/image/generation/plans
         limits:
@@ -12136,32 +12201,17 @@ components:
                   code: MG_00015
                   message: task not found
                 request_id: 17c3b70c5096df0e77e838323abb7029
-    RateLimitedResponse:
-      description: Rate limited.
+    PaymentRequiredResponse:
+      description: |
+        Payment required: the account's Image Generation credits are used up.
+        Retrying does not help until credits are added or the quota renews.
       content:
         application/json:
           schema:
-            type: object
-            title: RateLimitedResponse
-            description: Error returned when the account is out of Image Generation credits, with the current quota.
-            required:
-              - error
-              - request_id
-            properties:
-              error:
-                $ref: "#/components/schemas/Error"
-              limits:
-                $ref: "#/components/schemas/Limits"
-              notices:
-                $ref: "#/components/schemas/Notices"
-              request_id:
-                type: string
-                description: Unique identifier for this request, for correlation and support.
-                examples:
-                  - 17c3b70c5096df0e77e838323abb7029
+            $ref: "#/components/schemas/QuotaExceededErrorResponse"
           examples:
-            RateLimited:
-              $ref: "#/components/examples/RateLimitedExample"
+            PaymentRequired:
+              $ref: "#/components/examples/PaymentRequiredExample"
     InternalServerErrorResponse:
       description: Internal server error.
       content:
