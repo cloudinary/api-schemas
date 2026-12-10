@@ -46,7 +46,7 @@ info:
     
     [Learn more](https://cloudinary.com/documentation/image_generation_addon)
 
-  version: 1.7.0 # x-release-please-version
+  version: 1.8.0 # x-release-please-version
   license:
     name: UNLICENSED
     url: https://cloudinary.com/tos
@@ -711,6 +711,7 @@ components:
             - nano-banana-2
             - nano-banana-2-lite
             - nano-banana-2.1
+            - nano-banana-3
             - flux-2-klein-9b
             - flux-2-pro
             - flux-2-flash
@@ -743,6 +744,7 @@ components:
             - nano-banana-2-edit
             - nano-banana-2-lite-edit
             - nano-banana-2.1-edit
+            - nano-banana-3-edit
             - flux-2-klein-9b-edit
             - flux-2-pro-edit
             - flux-2-flash-edit
@@ -792,10 +794,10 @@ components:
             `transparent` asks for a real alpha channel instead of a painted
             background. Supported by `gpt-image-2.5-flare`,
             `gpt-image-2.5-sunburst`, `gpt-image-2.6-flare`,
-            `gpt-image-2.6-sunburst`, `mai-image-2.7` and `mai-image-2.7-flash`
-            (and their `-edit` models), and by `recraft-v3`, `recraft-v4`,
-            `recraft-v4.1-utility` and `recraft-v4.1-utility-pro`. Other models
-            deliver an opaque image.
+            `gpt-image-2.6-sunburst`, `mai-image-2.7`, `mai-image-2.7-flash`
+            and `nano-banana-3` (and their `-edit` models), and by `recraft-v3`,
+            `recraft-v4`, `recraft-v4.1-utility` and `recraft-v4.1-utility-pro`.
+            Other models deliver an opaque image.
             * A `jpeg` request is delivered as `png`, whichever model serves
               it, with a `warning` notice, because JPEG has no alpha channel.
             * When the service chooses the model (`model.mode: auto`), it
