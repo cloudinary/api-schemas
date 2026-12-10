@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cloudinary Environment Config API
-  version: 0.7.4 # x-release-please-version
+  version: 0.7.5 # x-release-please-version
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -2848,6 +2848,8 @@ components:
         - all
         - access_control_changed
         - bulk_refresh_auto_fetch
+        - collection_assets_changed
+        - collection_status_changed
         - create_folder
         - delete
         - delete_by_token

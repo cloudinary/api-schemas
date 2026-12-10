@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.5 (2026-12-10)
+
+
+### Features
+
+* **triggers:** Add support for the collection_assets_changed and collection_status_changed events
+
 ## 0.7.4 (2026-11-23)
 
 
