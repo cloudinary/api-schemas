@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.15 (2026-12-10)
+
+
+### Features
+
+* **media-generation:** Add the nano-banana-3 and nano-banana-3-edit models
+
 ## 0.7.14 (2026-12-10)
 
 
