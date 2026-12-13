@@ -1,0 +1,90 @@
+overlay: 1.0.0
+info:
+  title: Asset Management MCP tool annotations
+  version: 1.0.0
+  description: |
+    Sets the `destructiveHint` and `openWorldHint` annotations on MCP tools
+    that can overwrite existing data or that reach or publish to the public
+    internet, and rewords the `generate-image` description so it does not
+    compare models.
+
+    Apply this overlay for MCP / agent-targeted builds only.
+
+actions:
+  # upload-asset: overwrites an existing public ID by default and fetches remote URLs
+  - target: $.paths['/v1_1/{cloud_name}/{resource_type}/upload'].post['x-speakeasy-mcp']
+    update:
+      destructiveHint: true
+      openWorldHint: true
+
+  # asset-rename: can overwrite the target asset and changes delivery URLs
+  - target: $.paths['/v1_1/{cloud_name}/{resource_type}/rename'].post['x-speakeasy-mcp']
+    update:
+      destructiveHint: true
+      openWorldHint: true
+
+  # generate-archive: returns a download URL for the archive
+  - target: $.paths['/v1_1/{cloud_name}/{resource_type}/generate_archive'].post['x-speakeasy-mcp']
+    update:
+      openWorldHint: true
+
+  # delete-asset: removes the asset from delivery
+  - target: $.paths['/v1_1/{cloud_name}/asset/destroy'].post['x-speakeasy-mcp']
+    update:
+      openWorldHint: true
+
+  # asset-update: replaces existing tags, metadata and other attributes
+  - target: $.paths['/v1_1/{cloud_name}/resources/{asset_id}'].put['x-speakeasy-mcp']
+    update:
+      destructiveHint: true
+
+  # visual-search-assets: can take an image URL as the search input
+  - target: $.paths['/v1_1/{cloud_name}/resources/visual_search'].post['x-speakeasy-mcp']
+    update:
+      openWorldHint: true
+
+  # generate-image: calls image generation models
+  - target: $.paths['/v2/generate/{cloud_name}/text_to_image'].post['x-speakeasy-mcp']
+    update:
+      openWorldHint: true
+
+  # generate-image-from-images: calls image generation models and can take image URLs
+  - target: $.paths['/v2/generate/{cloud_name}/image_to_image'].post['x-speakeasy-mcp']
+    update:
+      openWorldHint: true
+
+  # update-collection: replaces the collection's existing settings
+  - target: $.paths['/v2/asset_management/{cloud_name}/collections/{collection_id}'].put['x-speakeasy-mcp']
+    update:
+      destructiveHint: true
+
+  # publish-collection: creates a public page
+  - target: $.paths['/v2/asset_management/{cloud_name}/collections/{collection_id}/public_pages'].post['x-speakeasy-mcp']
+    update:
+      openWorldHint: true
+
+  # update-collection-public-page: replaces the settings of a public page
+  - target: $.paths['/v2/asset_management/{cloud_name}/collections/{collection_id}/public_pages/{public_page_id}'].put['x-speakeasy-mcp']
+    update:
+      destructiveHint: true
+      openWorldHint: true
+
+  # generate-image description without the model comparison
+  - target: $.paths['/v2/generate/{cloud_name}/text_to_image'].post.description
+    update: |
+      Create any image from a text description with AI: photos, illustrations,
+      logos, icons, product shots, banners, ads, social posts, concept art,
+      mockups, and images with readable text. Several image models are
+      available. Leave out `model` and a default is used.
+
+      **Storage is optional.** Get the image at a temporary link without
+      saving anything to your account, or keep it in your Media Library, ready
+      to deliver, transform and optimize.
+
+      **What you get back.** Each image comes with its URL, size, format and
+      the model that made it, either in the response or, for longer jobs, from
+      a background task you can check or be notified about. Each generation
+      uses Image Generation credits.
+
+      To edit, restyle or combine existing images, use image-to-image
+      (`generate-image-from-images`) instead.
